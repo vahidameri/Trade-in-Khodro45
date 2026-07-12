@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite has no native enum support in Prisma; these are stored as String columns
+// and constrained/typed in the application layer (see src/lib/constants.ts).
+// Role: ADMIN | EXECUTIVE | TEAM_LEAD
+// MetricType: PERCENT | NUMBER | BOOLEAN
+// Confidence: ON_TRACK | AT_RISK | OFF_TRACK
+
+model User {
+  id                  String   @id @default(cuid())
+  name                String
+  username            String   @unique
+  passwordHash        String
+  role                String
+  teamId              String?
+  team                Team?    @relation(fields: [teamId], references: [id])
+  isActive            Boolean  @default(true)
+  mustChangePassword  Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  checkIns  CheckIn[]
+  comments  Comment[]
+  auditLogs AuditLog[]
+
+  @@index([teamId])
+}
+
+model Team {
+  id    String @id @default(cuid())
+  name  String
+  slug  String @unique
+  color String
+
+  users      User[]
+  objectives Objective[]
+}
+
+model Quarter {
+  id        String   @id @default(cuid())
+  title     String
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(false)
+
+  objectives Objective[]
+}
+
+model Objective {
+  id          String   @id @default(cuid())
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id])
+  quarterId   String
+  quarter     Quarter  @relation(fields: [quarterId], references: [id])
+  title       String
+  description String?
+  order       Int      @default(0)
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  keyResults KeyResult[]
+  comments   Comment[]
+
+  @@index([teamId, quarterId])
+}
+
+model KeyResult {
+  id           String     @id @default(cuid())
+  objectiveId  String
+  objective    Objective  @relation(fields: [objectiveId], references: [id])
+  title        String
+  metricType   String
+  startValue   Float      @default(0)
+  targetValue  Float
+  currentValue Float      @default(0)
+  unit         String?
+  weight       Float      @default(1)
+  archived     Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  checkIns CheckIn[]
+
+  @@index([objectiveId])
+}
+
+model CheckIn {
+  id          String     @id @default(cuid())
+  keyResultId String
+  keyResult   KeyResult  @relation(fields: [keyResultId], references: [id])
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  value       Float
+  confidence  String
+  note        String?
+  blockers    String?
+  createdAt   DateTime   @default(now())
+
+  @@index([keyResultId, createdAt])
+}
+
+model Comment {
+  id          String    @id @default(cuid())
+  objectiveId String
+  objective   Objective @relation(fields: [objectiveId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  body        String
+  createdAt   DateTime  @default(now())
+
+  @@index([objectiveId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  payload   String
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}

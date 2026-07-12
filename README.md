@@ -1,73 +1,143 @@
-# Welcome to your Lovable project
+# داشبورد OKR — دپارتمان تکنولوژی و محصول
 
-## Project info
+وب‌اپلیکیشن رهگیری OKR فصلی برای تیم‌های دپارتمان تکنولوژی و محصول یک اپراتور موبایل (شاد، تماشا، کلاسا و تحلیل داده). رابط کاربری کاملاً فارسی و راست‌به‌چپ (RTL) است و تمام تاریخ‌ها با تقویم شمسی (جلالی) نمایش داده می‌شوند.
 
-**URL**: https://lovable.dev/projects/89146d64-627d-43c9-9d76-d11fd1bb4a53
+## معرفی کوتاه
 
-## How can I edit this code?
+- **مدیر برنامه (Admin)**: تعریف فصل، تیم، کاربر، Objective و KR؛ دسترسی کامل به همه داده‌ها.
+- **مدیر ارشد (Executive)**: مشاهده کامل داشبورد و صفحات تیم‌ها (فقط‌خواندنی) + ثبت کامنت روی Objectiveها.
+- **مسئول تیم (Team Lead)**: مشاهده داشبورد (فقط‌خواندنی) + ثبت چک‌این هفتگی **فقط** برای KRهای تیم خودش. این محدودیت در سطح API اعمال می‌شود، نه فقط در رابط کاربری.
 
-There are several ways of editing your application.
+## پشته فناوری
 
-**Use Lovable**
+| لایه | فناوری |
+| --- | --- |
+| فریم‌ورک | Next.js 14 (App Router) + TypeScript |
+| پایگاه داده | SQLite + Prisma ORM |
+| احراز هویت | NextAuth (Credentials Provider) + bcrypt، نشست JWT در کوکی HTTP-only |
+| رابط کاربری | Tailwind CSS + فونت Vazirmatn (باندل‌شده به‌صورت لوکال، بدون وابستگی به CDN) |
+| نمودار | Recharts |
+| تاریخ شمسی | date-fns-jalali |
+| استقرار | Docker + docker-compose |
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/89146d64-627d-43c9-9d76-d11fd1bb4a53) and start prompting.
+هیچ وابستگی زمان اجرا به CDN یا سرویس خارجی وجود ندارد؛ فونت، آیکن و تمام کتابخانه‌ها در پروژه باندل شده‌اند.
 
-Changes made via Lovable will be committed automatically to this repo.
+## اجرای محلی (Development)
 
-**Use your preferred IDE**
+پیش‌نیاز: Node.js نسخه ۲۰ به بالا.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```bash
+# ۱. نصب وابستگی‌ها
+npm install
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+# ۲. کپی فایل نمونه متغیرهای محیطی و تنظیم NEXTAUTH_SECRET
+cp .env.example .env
+# مقدار NEXTAUTH_SECRET را با یک رشته تصادفی جایگزین کنید، مثلاً:
+# openssl rand -hex 32
 
-Follow these steps:
+# ۳. ساخت پایگاه داده و اجرای Migration ها
+npx prisma migrate dev
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# ۴. بارگذاری داده‌های نمونه (seed)
+npm run prisma:seed
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# ۵. اجرای سرور توسعه
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+اپلیکیشن روی آدرس `http://localhost:3000` بالا می‌آید.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### کاربران نمونه (بعد از seed)
 
-**Use GitHub Codespaces**
+رمز عبور همه کاربران: `ChangeMe123!` (در اولین ورود، تغییر رمز اجباری است)
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| نام کاربری | نقش | تیم |
+| --- | --- | --- |
+| `vahid` | Admin | — |
+| `sara.exec` | Executive | — |
+| `shad.lead` | Team Lead | شاد |
+| `tamasha.lead` | Team Lead | تماشا |
+| `kelasa.lead` | Team Lead | کلاسا |
+| `data.lead` | Team Lead | تحلیل داده |
 
-## What technologies are used for this project?
+## اجرای تست‌ها
 
-This project is built with:
+```bash
+npm run test
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+تست‌ها شامل بررسی منطق محاسبه پیشرفت (`tests/progress.test.ts`) و تست‌های یکپارچگی قواعد دسترسی نقش‌محور (`tests/rbac.test.ts`) هستند — از جمله بررسی این‌که مسئول یک تیم نمی‌تواند حتی با فراخوانی مستقیم API، چک‌این تیم دیگری را ثبت کند (باید پاسخ ۴۰۳ بگیرد). تست‌ها روی یک پایگاه داده SQLite جداگانه (`data/test.db`) اجرا می‌شوند و به داده توسعه شما آسیبی نمی‌رسانند.
 
-## How can I deploy this project?
+## استقرار با Docker (Production)
 
-Simply open [Lovable](https://lovable.dev/projects/89146d64-627d-43c9-9d76-d11fd1bb4a53) and click on Share -> Publish.
+پیش‌نیاز: Docker و Docker Compose.
 
-## Can I connect a custom domain to my Lovable project?
+```bash
+# ۱. تنظیم متغیرهای محیطی
+cp .env.example .env
+# NEXTAUTH_SECRET را حتماً با یک مقدار تصادفی و امن جایگزین کنید
+# NEXTAUTH_URL را به آدرس واقعی سرور (مثلاً https://okr.internal.example) تغییر دهید
 
-Yes, you can!
+# ۲. بالا آوردن سرویس‌ها
+docker compose up -d --build
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+با اولین اجرا:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+- Migration های Prisma به‌صورت خودکار اجرا می‌شوند.
+- اگر پایگاه داده خالی باشد، داده‌های اولیه (seed) شامل تیم‌ها، فصل «پاییز ۱۴۰۵»، Objective/KR نمونه و کاربر Admin اولیه (`vahid`) بارگذاری می‌شود.
+- سرویس `backup` به‌صورت شبانه (ساعت ۳ بامداد) از فایل SQLite پشتیبان می‌گیرد.
+
+فایل پایگاه داده در `./data/okr.db` و پشتیبان‌ها در `./backups/` روی هاست ذخیره می‌شوند (bind mount)، بنابراین با بالا و پایین رفتن کانتینر از بین نمی‌روند.
+
+برای دسترسی از طریق HTTPS در شبکه داخلی سازمان، یک ریورس‌پروکسی Nginx در جلوی این سرویس قرار دهید و درخواست‌ها را به پورت `3000` کانتینر `app` هدایت کنید.
+
+### پشتیبان‌گیری دستی
+
+```bash
+./scripts/backup.sh ./data/okr.db ./backups
+```
+
+این اسکریپت به‌صورت خودکار در سرویس `backup` (docker-compose) هر شب اجرا می‌شود و بک‌آپ‌های قدیمی‌تر از ۳۰ روز را حذف می‌کند. برای اجرای آن روی سروری بدون Docker، می‌توانید آن را در `crontab` سیستم ثبت کنید:
+
+```
+0 3 * * * cd /path/to/project && ./scripts/backup.sh >> /var/log/okr-backup.log 2>&1
+```
+
+## متغیرهای محیطی
+
+| متغیر | توضیح |
+| --- | --- |
+| `DATABASE_URL` | مسیر فایل پایگاه داده SQLite، مثلاً `file:./data/okr.db` |
+| `NEXTAUTH_SECRET` | کلید امضای نشست JWT — باید یک رشته تصادفی و محرمانه باشد |
+| `NEXTAUTH_URL` | آدرس کامل اپلیکیشن (برای NextAuth) |
+| `SESSION_MAX_AGE_SECONDS` | مدت‌زمان انقضای نشست به ثانیه (پیش‌فرض ۲۸۸۰۰ = ۸ ساعت) |
+
+هیچ مقدار حساسی در ریپازیتوری commit نشده است؛ فایل `.env` در `.gitignore` قرار دارد.
+
+## ساختار پروژه
+
+```
+prisma/            اسکیمای Prisma، migration ها و seed
+src/app/            صفحات (App Router) و API Route ها
+src/components/     کامپوننت‌های React (dashboard, team, checkin, admin, ui)
+src/lib/            منطق محاسبه پیشرفت، دسترسی نقش‌محور، اعتبارسنجی zod، دیتالایر
+scripts/            اسکریپت‌های Docker entrypoint و پشتیبان‌گیری
+tests/              تست‌های واحد و یکپارچگی (vitest)
+```
+
+## منطق محاسبه پیشرفت (خلاصه)
+
+- **KR از نوع PERCENT**: پیشرفت = مقدار جاری.
+- **KR از نوع NUMBER**: پیشرفت = `(جاری − شروع) ÷ (هدف − شروع) × ۱۰۰` (محدود به ۰ تا ۱۰۰؛ برای KRهای کاهشی نیز صحیح کار می‌کند).
+- **KR از نوع BOOLEAN**: صفر یا صد.
+- **پیشرفت Objective** = میانگین وزنی پیشرفت KRهای آن.
+- **پیشرفت تیم** = میانگین ساده پیشرفت Objectiveهای آن.
+- **پیشرفت مورد انتظار** = `(روزهای سپری‌شده ÷ کل روزهای فصل) × ۱۰۰`.
+- **وضعیت محاسباتی**: `پیشرفت ≥ انتظار − ۱۰` ⟵ در مسیر؛ `پیشرفت ≥ انتظار − ۲۵` ⟵ در معرض خطر؛ در غیر این صورت خارج از مسیر.
+- KR بدون چک‌این بیش از ۱۰ روز، برچسب «کهنه» می‌گیرد و در فهرست «نیازمند توجه» ظاهر می‌شود.
+
+## محدودیت‌های نسخه فعلی
+
+- تاریخ‌های ورودی در فرم‌های مدیریتی (مثلاً ایجاد فصل) از انتخابگر تاریخ استاندارد مرورگر (میلادی) استفاده می‌کنند؛ معادل شمسی هر تاریخ بلافاصله زیر فیلد نمایش داده می‌شود. تمام تاریخ‌های **نمایشی** در سراسر اپلیکیشن شمسی هستند.
+- اتصال به سامانه‌های پیام‌رسان (Mattermost/تلگرام) برای یادآوری خودکار، SSO سازمانی و OKR سطح فردی در فاز بعدی توسعه در نظر گرفته شده‌اند (خارج از دامنه نسخه فعلی).

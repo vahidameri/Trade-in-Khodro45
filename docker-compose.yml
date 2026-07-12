@@ -1,0 +1,34 @@
+services:
+  app:
+    build: .
+    container_name: okr-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: "file:./data/okr.db"
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+
+  backup:
+    image: node:20-alpine
+    container_name: okr-backup
+    restart: unless-stopped
+    depends_on:
+      - app
+    volumes:
+      - ./data:/app/data:ro
+      - ./backups:/app/backups
+      - ./scripts:/app/scripts:ro
+    working_dir: /app
+    environment:
+      DB_PATH: /app/data/okr.db
+      BACKUP_DIR: /app/backups
+      RETENTION_DAYS: "30"
+    entrypoint: >
+      sh -c "apk add --no-cache sqlite dcron >/dev/null 2>&1 &&
+      echo '0 3 * * * DB_PATH=/app/data/okr.db BACKUP_DIR=/app/backups RETENTION_DAYS=30 sh /app/scripts/backup.sh >> /var/log/backup.log 2>&1' > /etc/crontabs/root &&
+      crond -f -L /var/log/backup.log"
