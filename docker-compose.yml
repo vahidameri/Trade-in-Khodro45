@@ -8,7 +8,8 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: "file:./data/okr.db"
+      # Relative to /app/prisma/schema.prisma, so this resolves to /app/data/okr.db.
+      DATABASE_URL: "file:../data/okr.db"
     volumes:
       - ./data:/app/data
       - ./backups:/app/backups

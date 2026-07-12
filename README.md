@@ -108,7 +108,7 @@ docker compose up -d --build
 
 | متغیر | توضیح |
 | --- | --- |
-| `DATABASE_URL` | مسیر فایل پایگاه داده SQLite، مثلاً `file:./data/okr.db` |
+| `DATABASE_URL` | مسیر فایل پایگاه داده SQLite. توجه: این مسیر نسبت به `prisma/schema.prisma` تفسیر می‌شود نه ریشه پروژه، بنابراین مقدار صحیح `file:../data/okr.db` است تا فایل واقعی در `<ریشه پروژه>/data/okr.db` قرار گیرد. |
 | `NEXTAUTH_SECRET` | کلید امضای نشست JWT — باید یک رشته تصادفی و محرمانه باشد |
 | `NEXTAUTH_URL` | آدرس کامل اپلیکیشن (برای NextAuth) |
 | `SESSION_MAX_AGE_SECONDS` | مدت‌زمان انقضای نشست به ثانیه (پیش‌فرض ۲۸۸۰۰ = ۸ ساعت) |

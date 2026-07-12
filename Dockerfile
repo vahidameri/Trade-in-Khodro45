@@ -13,7 +13,7 @@ COPY . .
 
 # NEXTAUTH_SECRET صرفاً برای عبور از مرحله build لازم است؛ مقدار واقعی در runtime از .env می‌آید.
 ENV NEXTAUTH_SECRET="build-time-placeholder"
-ENV DATABASE_URL="file:./data/okr.db"
+ENV DATABASE_URL="file:../data/okr.db"
 
 RUN npx prisma generate
 RUN npm run build

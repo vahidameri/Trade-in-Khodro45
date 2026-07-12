@@ -11,7 +11,8 @@ export default defineConfig({
     environment: "node",
     globalSetup: ["./tests/global-setup.ts"],
     env: {
-      DATABASE_URL: "file:./data/test.db",
+      // Relative to prisma/schema.prisma, so this resolves to <project root>/data/test.db.
+      DATABASE_URL: "file:../data/test.db",
       NEXTAUTH_SECRET: "test-secret-for-vitest-only",
     },
     testTimeout: 20000,
